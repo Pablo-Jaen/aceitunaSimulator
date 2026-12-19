@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Solana - Un juego incremental</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='52' font-size='52'>🫒</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="screen-title" class="screen active">
+      <div class="title-wrap">
+        <p class="title-tag">Torredelcampo, Jaén</p>
+        <h1 class="title-logo">LA SOLANA</h1>
+        <p class="title-sub">Un juego incremental de aceituna y vida</p>
+        <div class="title-olive" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="140" height="140">
+            <defs>
+              <radialGradient id="og" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#a7c957"/>
+                <stop offset="100%" stop-color="#556b2f"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="60" cy="68" rx="34" ry="42" fill="url(#og)" />
+            <ellipse cx="50" cy="55" rx="10" ry="14" fill="#c9dd7a" opacity="0.55"/>
+            <path d="M60 26 C60 10, 78 8, 86 16" stroke="#6b8e23" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M60 26 C60 14, 52 10, 46 14" stroke="#7a9a2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="78" cy="20" rx="10" ry="5" fill="#7cb342" transform="rotate(25 78 20)"/>
+          </svg>
+        </div>
+        <p class="title-intro">"Vienes de Ceuta con 23 años y una maleta llena de ganas.<br>En Torredelcampo te espera una oportunidad."</p>
+        <button id="btn-start" class="btn-primary">NUEVA PARTIDA</button>
+        <p class="title-hint">Controles: WASD/Flechas moverte · E hablar/entrar · ESPACIO varear/interactuar</p>
+      </div>
+    </div>
+
+    <div id="screen-intro" class="screen">
+      <div class="intro-scene">
+        <div class="intro-sky">
+          <div class="intro-sun"></div>
+          <div class="intro-hills"></div>
+          <div class="intro-road"></div>
+          <div class="intro-bus">🚌</div>
+          <div class="intro-sign">TORREDELCAMPO</div>
+        </div>
+        <div class="intro-dialogue">
+          <div class="dialogue-box">
+            <p id="intro-text" class="dialogue-text"></p>
+            <div class="dialogue-footer">
+              <span id="intro-speaker" class="dialogue-speaker"></span>
+              <button id="btn-intro-next" class="btn-small">Continuar ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-game" class="screen">
+      <header class="hud">
+        <div class="hud-left">
+          <span class="hud-brand">LA SOLANA</span>
+          <span id="hud-campaign" class="hud-badge">Campaña 1</span>
+          <span id="hud-day" class="hud-day">Día 1</span>
+        </div>
+        <div class="hud-right">
+          <div class="hud-stat" title="Dinero">
+            <span class="hud-icon">💶</span>
+            <span id="hud-money">0 €</span>
+          </div>
+          <div class="hud-stat" title="Aceituna en el saco">
+            <span class="hud-icon">🫒</span>
+            <span id="hud-olives">0 kg</span>
+          </div>
+          <div class="hud-stat hud-energy" title="Energía">
+            <span class="hud-icon">⚡</span>
+            <div class="energy-bar"><div id="hud-energy-fill" class="energy-fill"></div></div>
+            <span id="hud-energy-text">100</span>
+          </div>
+          <div class="hud-stat hud-energy" title="Salud">
+            <span class="hud-icon">❤️</span>
+            <div class="energy-bar health-bar"><div id="hud-health-fill" class="energy-fill health-fill"></div></div>
+            <span id="hud-health-text">100</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="game-area">
+        <div class="canvas-wrap">
+          <canvas id="game-canvas" width="960" height="576"></canvas>
+          <div id="floating-layer"></div>
+          <div id="drunk-overlay" class="drunk-overlay hidden" aria-hidden="true">
+            <div class="drunk-vignette"></div>
+            <div class="drunk-wobble"></div>
+            <div class="drunk-text">🍺 Vas contentillo...</div>
+          </div>
+          <div id="fade-overlay" class="fade-overlay"></div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="panel-block">
+            <h3 class="panel-title">Objetivo</h3>
+            <p id="goal-text" class="goal-text">Habla con Jesús en la plaza</p>
+            <div class="goal-bar"><div id="goal-fill" class="goal-fill"></div></div>
+            <p id="goal-progress" class="goal-progress">0 / 0 kg</p>
+            <p id="location-text" class="location-text">📍 Plaza de Torredelcampo</p>
+          </div>
+
+          <div class="panel-block">
+            <h3 class="panel-title">Herramientas</h3>
+            <ul id="tools-list" class="tools-list">
+              <li><span class="tool-name">🥢 Vara de olivo</span><span class="tool-lvl">Lista</span></li>
+            </ul>
+          </div>
+
+          <div class="panel-block">
+            <h3 class="panel-title">Estado</h3>
+            <p id="status-line" class="status-line">Fresco como una lechuga.</p>
+            <p id="crew-line" class="crew-line">Equipo: —</p>
+          </div>
+
+          <div class="panel-block">
+            <h3 class="panel-title">Acciones</h3>
+            <button id="btn-sleep" class="btn-action">🌙 Dormir</button>
+            <button id="btn-shop" class="btn-action">🛠️ Tienda del pueblo</button>
+            <button id="btn-end-campaign" class="btn-action btn-action-gold" disabled>🏁 Entregar campaña</button>
+            <p id="action-hint" class="action-hint">Muévete con WASD/flechas. E para hablar o entrar. ESPACIO para varear.</p>
+          </div>
+
+          <div class="panel-block panel-log">
+            <h3 class="panel-title">Diario</h3>
+            <ul id="log-list" class="log-list"></ul>
+          </div>
+        </aside>
+      </div>
+
+      <div id="dialogue-overlay" class="dialogue-overlay hidden">
+        <div class="dialogue-box dialogue-box-game">
+          <div class="dialogue-portrait" id="dialogue-portrait">👴</div>
+          <div class="dialogue-content">
+            <p class="dialogue-speaker" id="dialogue-speaker">Jesús</p>
+            <p class="dialogue-text" id="dialogue-text"></p>
+            <div class="dialogue-footer">
+              <button id="btn-dialogue-next" class="btn-small">Continuar ▶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="shop-overlay" class="overlay hidden">
+        <div class="overlay-card">
+          <div class="overlay-header">
+            <h2>🛠️ Tienda del pueblo</h2>
+            <button id="btn-shop-close" class="btn-close">✕</button>
+          </div>
+          <p class="overlay-sub">Invierte tus ahorros en mejores herramientas para rendir más en la campaña.</p>
+          <div id="shop-items" class="shop-items"></div>
+        </div>
+      </div>
+
+      <div id="campaign-overlay" class="overlay hidden">
+        <div class="overlay-card overlay-card-wide">
+          <div class="overlay-header">
+            <h2 id="campaign-title">Fin de campaña</h2>
+          </div>
+          <div id="campaign-summary" class="campaign-summary"></div>
+          <div class="overlay-actions">
+            <button id="btn-campaign-continue" class="btn-primary">Siguiente campaña</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-ending" class="screen">
+      <div class="ending-wrap">
+        <p class="ending-tag">La Solana · Torredelcampo</p>
+        <h2 class="ending-title">El final de un camino</h2>
+        <div class="ending-olive" aria-hidden="true">🫒</div>
+        <div id="ending-text" class="ending-text"></div>
+        <div class="ending-stats" id="ending-stats"></div>
+        <button id="btn-restart" class="btn-primary">Jugar de nuevo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
